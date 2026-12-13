@@ -1,5 +1,82 @@
 import * as THREE from 'three';
 
+function makeStripedSpineMaterial() {
+  if (typeof document === 'undefined') {
+    return new THREE.MeshStandardMaterial({ color: 0xbac4d4, roughness: 0.3, metalness: 0.75 });
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  // Metallic silver-white base with bold horizontal dark-black ribbed stripes (just like reference!)
+  const grad = ctx.createLinearGradient(0, 0, 128, 0);
+  grad.addColorStop(0, '#444854');
+  grad.addColorStop(0.5, '#f2f5fa');
+  grad.addColorStop(1, '#3a3e4a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 256);
+
+  for (let y = 0; y < 256; y += 36) {
+    ctx.fillStyle = '#0e1016';
+    ctx.fillRect(0, y, 128, 15);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fillRect(0, y + 15, 128, 4);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.32, metalness: 0.65 });
+}
+
+function makeVenomWingMaterial(isPirate = false) {
+  if (typeof document === 'undefined') {
+    return new THREE.MeshStandardMaterial({ color: isPirate ? 0x8b1d8f : 0xc94f8f, roughness: 0.4, metalness: 0.35 });
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+
+  // Rich magenta-pink metallic gradient with dark panel veins matching the uploaded Venomian fighter
+  const grad = ctx.createLinearGradient(0, 0, 256, 256);
+  if (isPirate) {
+    grad.addColorStop(0, '#5a1478');
+    grad.addColorStop(0.45, '#b82ec9');
+    grad.addColorStop(1, '#3d0c54');
+  } else {
+    grad.addColorStop(0, '#7d2658');
+    grad.addColorStop(0.42, '#e272ad');
+    grad.addColorStop(0.72, '#b94482');
+    grad.addColorStop(1, '#4c1736');
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+
+  // Dark metallic geometric wing panel seams
+  ctx.strokeStyle = 'rgba(25, 10, 24, 0.72)';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(0, 256);
+  ctx.lineTo(130, 120);
+  ctx.lineTo(256, 40);
+  ctx.moveTo(130, 120);
+  ctx.lineTo(220, 256);
+  ctx.moveTo(45, 256);
+  ctx.lineTo(95, 75);
+  ctx.stroke();
+
+  // Dark metallic leading-edge border
+  ctx.fillStyle = 'rgba(20, 22, 30, 0.75)';
+  ctx.fillRect(0, 0, 256, 20);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  return new THREE.MeshStandardMaterial({
+    map: tex,
+    roughness: 0.38,
+    metalness: 0.35,
+    side: THREE.DoubleSide
+  });
+}
+
 const MAT = {
   furOrange: new THREE.MeshStandardMaterial({ color: 0xd98434, roughness: 0.75 }),
   furCream: new THREE.MeshStandardMaterial({ color: 0xf4e8d1, roughness: 0.8 }),
@@ -18,6 +95,16 @@ const MAT = {
     transparent: true,
     opacity: 0.8
   }),
+  venomHull: new THREE.MeshStandardMaterial({ color: 0x7e83a8, roughness: 0.35, metalness: 0.65 }),
+  venomDark: new THREE.MeshStandardMaterial({ color: 0x1a1d26, roughness: 0.4, metalness: 0.75 }),
+  venomEyeGreen: new THREE.MeshStandardMaterial({
+    color: 0x2aff66,
+    emissive: 0x00e64d,
+    emissiveIntensity: 2.2
+  }),
+  venomSpine: makeStripedSpineMaterial(),
+  venomWing: makeVenomWingMaterial(false),
+  venomWingPirate: makeVenomWingMaterial(true),
   gunBlack: new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.35, metalness: 0.6 }),
   gunRed: new THREE.MeshStandardMaterial({ color: 0xd92b2b, roughness: 0.35, metalness: 0.2 }),
   electricCyan: new THREE.MeshStandardMaterial({
@@ -616,42 +703,54 @@ export function createRobotSoldierModel(isBoss = false, isPirate = false) {
   const scale = isBoss ? 2.8 : 1.0;
   const root = new THREE.Group();
 
-  const mainMat = isPirate ? MAT.piratePurple : MAT.robotMetal;
-  const glowMat = isPirate ? MAT.pirateGlow : MAT.robotRed;
+  const mainMat = isPirate ? MAT.piratePurple : MAT.venomHull;
+  const accentMat = isPirate ? MAT.venomWingPirate : MAT.venomWing;
+  const glowMat = isPirate ? MAT.pirateGlow : MAT.venomEyeGreen;
 
   // Legs
   for (const side of [-0.24, 0.24]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.95, 0.28), MAT.robotArmor);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.95, 0.28), MAT.venomDark);
     leg.position.set(side, 0.48, 0);
     root.add(leg);
   }
 
-  // Armored chest
+  // Armored chest (lavender-steel with black-silver striped crest & magenta shoulder blades!)
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.95, 0.56), mainMat);
   body.position.y = 1.4;
   root.add(body);
 
-  // Glowing reactor core on chest
-  const core = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), glowMat);
-  core.position.set(0, 1.42, 0.29);
+  // Glowing green sensor core on chest (matching Venomian drone eye)
+  const coreRing = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.08, 12), MAT.venomDark);
+  coreRing.rotation.x = Math.PI / 2;
+  coreRing.position.set(0, 1.45, 0.28);
+  root.add(coreRing);
+
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), glowMat);
+  core.position.set(0, 1.45, 0.32);
   root.add(core);
 
-  // Head + sinister glowing visor
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.4, 0.44), MAT.robotArmor);
+  // Angular head + striped crest + glowing green eye
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.4, 0.46), mainMat);
   head.position.y = 2.1;
   root.add(head);
 
-  const eye = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.11, 0.08), glowMat);
-  eye.position.set(0, 2.12, 0.22);
+  const headCrest = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.65, 4), MAT.venomSpine);
+  headCrest.position.set(0, 2.52, -0.1);
+  headCrest.rotation.x = -0.35;
+  root.add(headCrest);
+
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), glowMat);
+  eye.position.set(0, 2.12, 0.23);
   root.add(eye);
 
-  // Shoulders & Laser Rifle arms
+  // Swept downward magenta-pink shoulder armor blades + laser arms
   for (const side of [-1, 1]) {
-    const sh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.42), mainMat);
-    sh.position.set(side * 0.58, 1.72, 0);
+    const sh = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.95, 3), accentMat);
+    sh.position.set(side * 0.68, 1.68, -0.05);
+    sh.rotation.z = side * 2.55;
     root.add(sh);
 
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.65, 0.22), MAT.robotArmor);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.65, 0.22), MAT.venomDark);
     arm.position.set(side * 0.58, 1.32, 0.18);
     arm.rotation.x = -0.5;
     root.add(arm);
@@ -677,61 +776,164 @@ export function createRobotSoldierModel(isBoss = false, isPirate = false) {
 }
 
 /**
- * Enemy Robot Space Fighter / Pirate Robot Fighter / Capital Cruiser
+ * Enemy Venomian Invader Space Fighter / Pirate Invader / Capital Cruiser
+ * Closely matches the uploaded reference:
+ * - Faceted lavender-steel central prism hull with dark gunmetal ribs
+ * - Glowing green circular sensor eye on the angled front face (+Z forward for lookAt)
+ * - Tall black-and-silver striped dorsal spine/crest sweeping up and back
+ * - Iconic steeply downward-angled sharp triangular magenta-pink gull-wings!
  */
 export function createEnemySpaceShipModel(variant = 'robot') {
   const ship = new THREE.Group();
   const isPirate = variant === 'pirate' || variant === 'pirate_boss';
   const isBoss = variant === 'robot_cruiser' || variant === 'pirate_boss';
 
-  const hullMat = isPirate ? MAT.piratePurple : MAT.robotArmor;
-  const trimMat = isPirate ? MAT.pirateGlow : MAT.robotRed;
+  const hullMat = isPirate ? MAT.piratePurple : MAT.venomHull;
+  const wingMat = isPirate ? MAT.venomWingPirate : MAT.venomWing;
+  const eyeMat = isPirate ? MAT.pirateGlow : MAT.venomEyeGreen;
+
+  // Build sharp triangular wing geometry (sweeping outward & sharply DOWNWARD like an inverted V!)
+  const makeDownwardWing = (side, span, drop, depth) => {
+    const geom = new THREE.BufferGeometry();
+    // 4 vertices forming a sharp 3D thick-rooted triangular blade pointing out & down
+    const s = side;
+    const verts = new Float32Array([
+      // Outer upper face
+      s * 0.85,  0.65,  depth * 0.35,   // shoulder top front
+      s * 0.85, -0.35, -depth * 0.55,   // shoulder bottom rear
+      s * span, -drop,  depth * 0.05,   // razor downward outer tip!
+
+      // Outer rear/upper slope
+      s * 0.85,  0.65,  depth * 0.35,
+      s * span, -drop,  depth * 0.05,
+      s * 0.72,  0.55, -depth * 0.65,   // shoulder top rear
+
+      // Inner dark underside face
+      s * 0.85, -0.35, -depth * 0.55,
+      s * 0.85,  0.65,  depth * 0.35,
+      s * 0.72,  0.55, -depth * 0.65,
+
+      // Lower front leading-edge bevel
+      s * 0.85, -0.35,  depth * 0.45,
+      s * span, -drop,  depth * 0.05,
+      s * 0.85,  0.65,  depth * 0.35
+    ]);
+    const uvs = new Float32Array([
+      0, 1,  0, 0,  1, 0.2,
+      0, 1,  1, 0.2, 0.2, 0,
+      0, 0,  0, 1,  0.5, 0.5,
+      0, 0.5, 1, 0.2, 0, 1
+    ]);
+    geom.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+    geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    geom.computeVertexNormals();
+    return geom;
+  };
 
   if (isBoss) {
-    // Massive Flagship / Cruiser
-    const main = new THREE.Mesh(new THREE.BoxGeometry(8, 3.8, 22), hullMat);
-    ship.add(main);
+    // Massive Venomian Flagship / Cruiser in the exact same style!
+    const coreHull = new THREE.Mesh(new THREE.OctahedronGeometry(6.8, 0), hullMat);
+    coreHull.scale.set(1.05, 0.72, 2.6);
+    ship.add(coreHull);
 
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(4.5, 2.8, 5.5), MAT.robotMetal);
-    bridge.position.set(0, 3.0, 4.5);
-    ship.add(bridge);
+    // Huge black-and-silver striped dorsal fin sweeping up and back
+    const spireGeom = new THREE.ConeGeometry(4.2, 16, 4);
+    spireGeom.rotateY(Math.PI / 4);
+    const spire = new THREE.Mesh(spireGeom, MAT.venomSpine);
+    spire.position.set(0, 6.2, -3.5);
+    spire.rotation.x = -0.52;
+    spire.scale.set(0.75, 1.0, 1.2);
+    ship.add(spire);
 
-    const core = new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 14), trimMat);
-    core.position.set(0, 0, -10.5);
-    ship.add(core);
+    // Glowing green main sensor eye facing forward (+Z)
+    const eyeSocket = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, 1.2, 12), MAT.venomDark);
+    eyeSocket.rotation.x = Math.PI / 2;
+    eyeSocket.position.set(0, 0.8, 12.2);
+    ship.add(eyeSocket);
 
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(2.0, 14, 14), eyeMat);
+    eye.position.set(0, 0.8, 12.8);
+    ship.add(eye);
+
+    // Massive downward-angled triangular magenta wings
     for (const side of [-1, 1]) {
-      const wing = new THREE.Mesh(new THREE.BoxGeometry(9, 1.1, 8), hullMat);
-      wing.position.set(side * 8.2, 0, 1.5);
+      const wing = new THREE.Mesh(makeDownwardWing(side, 18.5, 9.5, 12), wingMat);
+      wing.position.set(side * 2.2, 0.5, 0);
       ship.add(wing);
 
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.35, 1.2), trimMat);
-      stripe.position.set(side * 8.2, 0.65, 1.5);
-      ship.add(stripe);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 13), MAT.venomDark);
+      trim.position.set(side * 4.5, 0.2, 0);
+      ship.add(trim);
     }
     return ship;
   }
 
-  // Agile Robot or Pirate Interceptor Fighter
-  const body = new THREE.Mesh(new THREE.ConeGeometry(1.1, 5.0, 5), hullMat);
-  body.rotation.x = -Math.PI / 2;
+  // Standard Agile Venomian Invader Fighter (matches uploaded screenshot!)
+  // 1. Angular faceted lavender-steel central body (+Z is forward toward player!)
+  const bodyGeom = new THREE.CylinderGeometry(0.95, 1.25, 3.1, 6);
+  bodyGeom.rotateX(Math.PI / 2);
+  const body = new THREE.Mesh(bodyGeom, hullMat);
+  body.scale.set(1.05, 0.88, 1.0);
   ship.add(body);
 
-  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 10), trimMat);
-  eye.position.set(0, 0.32, -1.2);
-  ship.add(eye);
+  // Angled front armor nose plate (+Z)
+  const frontFace = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.2, 1.1), hullMat);
+  frontFace.position.set(0, -0.05, 1.35);
+  frontFace.rotation.x = 0.25;
+  ship.add(frontFace);
 
+  // Dark gunmetal intake vents flanking the nose
   for (const side of [-1, 1]) {
-    const wing = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.22, 1.6), hullMat);
-    wing.position.set(side * 2.2, 0, 0.5);
-    wing.rotation.z = side * (isPirate ? 0.45 : -0.22);
+    const vent = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.85, 1.4), MAT.venomDark);
+    vent.position.set(side * 0.88, -0.1, 0.9);
+    vent.rotation.z = side * 0.25;
+    ship.add(vent);
+
+    // Small lower-side glowing green sensor dot
+    const subEye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), eyeMat);
+    subEye.position.set(side * 0.62, -0.45, 1.75);
+    ship.add(subEye);
+  }
+
+  // Main Glowing Bright Green Sensor Eye on front-upper nose face!
+  const eyeRing = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.2, 12), MAT.venomDark);
+  eyeRing.rotation.x = Math.PI / 2 - 0.22;
+  eyeRing.position.set(0, 0.22, 1.88);
+  ship.add(eyeRing);
+
+  const mainEye = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), eyeMat);
+  mainEye.position.set(0, 0.25, 1.98);
+  ship.add(mainEye);
+
+  // 2. Tall razor-sharp black-and-silver striped dorsal spire rising up and back!
+  const spireGeom = new THREE.ConeGeometry(1.15, 4.4, 4);
+  spireGeom.rotateY(Math.PI / 4);
+  const dorsalSpire = new THREE.Mesh(spireGeom, MAT.venomSpine);
+  dorsalSpire.position.set(0, 1.65, -0.85);
+  dorsalSpire.rotation.x = -0.58; // Swept sharply backward and upward!
+  dorsalSpire.scale.set(0.68, 1.0, 1.15);
+  ship.add(dorsalSpire);
+
+  // 3. Iconic steeply downward-angled sharp triangular magenta-pink wings!
+  for (const side of [-1, 1]) {
+    const wing = new THREE.Mesh(makeDownwardWing(side, 4.9, 2.7, 3.6), wingMat);
     ship.add(wing);
 
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.14, 0.25), trimMat);
-    edge.position.set(side * 2.2, 0.15, -0.2);
-    edge.rotation.z = side * (isPirate ? 0.45 : -0.22);
-    ship.add(edge);
+    // Dark gunmetal inner wing hinge strut
+    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.25, 2.6), MAT.venomDark);
+    strut.position.set(side * 1.15, 0.05, -0.1);
+    strut.rotation.z = side * 0.42;
+    ship.add(strut);
   }
+
+  // Rear thruster glow (-Z)
+  const thruster = new THREE.Mesh(
+    new THREE.ConeGeometry(0.45, 1.2, 8),
+    new THREE.MeshBasicMaterial({ color: isPirate ? 0xd938ff : 0x30ff78 })
+  );
+  thruster.rotation.x = -Math.PI / 2;
+  thruster.position.set(0, -0.05, -2.0);
+  ship.add(thruster);
 
   return ship;
 }
