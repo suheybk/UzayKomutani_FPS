@@ -1,0 +1,14 @@
+{
+  "name": "uzay-komutani-fps",
+  "version": "1.0.0",
+  "description": "3D PC Multiplayer FPS & Uzay Savasi Hikaye Oyunu",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "three": "^0.170.0",
+    "ws": "^8.18.0"
+  }
+}

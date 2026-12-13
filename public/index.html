@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uzay Komutanı: Yıldız Tilkisi — 3D PC Multiplayer FPS</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvasWrap"></div>
+
+  <!-- PC-ONLY GUARD -->
+  <div id="pcOnlyScreen" class="overlay-screen hidden">
+    <div class="glass-card center-card">
+      <div class="badge-pill danger">SADECE BİLGİSAYAR (PC)</div>
+      <h1>Klavye ve Fare Gereklidir</h1>
+      <p>
+        <strong>Uzay Komutanı: Yıldız Tilkisi</strong> yalnızca masaüstü ve dizüstü bilgisayarlardan
+        (Klavye + Fare) oynanmak üzere tasarlanmıştır. Lütfen bilgisayar tarayıcısından açın.
+      </p>
+    </div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <div id="mainMenu" class="overlay-screen">
+    <div class="menu-shell">
+      <div class="menu-header">
+        <div class="badge-pill">PC MULTIPLAYER • 3D FPS &amp; UZAY SAVAŞI</div>
+        <h1>UZAY KOMUTANI: <span>YILDIZ TİLKİSİ</span></h1>
+        <p class="subtitle">
+          Robot istilasından eski gemiyle kaç, Uzay Karargahında yeni mavi-beyaz gemini inşa et,
+          elektrikli tabancanla çarpış, Dünya’yı fethet ve Uzay Komutanı olarak uzay korsanı robotlara karşı savaş!
+        </p>
+      </div>
+
+      <div class="menu-grid">
+        <div class="glass-card">
+          <h3>Pilot &amp; Hikaye Ayarları</h3>
+          <label class="field-label" for="playerNameInput">Pilot Adı</label>
+          <input id="playerNameInput" type="text" maxlength="18" value="Tilki Pilot" placeholder="Pilot adını yaz..." />
+
+          <label class="field-label" for="chapterSelect">Başlangıç Bölümü (6 Bölümlü Hikaye)</label>
+          <select id="chapterSelect">
+            <option value="1">Bölüm 1 — Dünyadan Kaçış (Eski Uzay Gemisi)</option>
+            <option value="2">Bölüm 2 — Uzay Karargahı: Yeni Gemiyi İnşa Et</option>
+            <option value="3">Bölüm 3 — İlk Karşı Saldırı ve Geminin Patlaması</option>
+            <option value="4">Bölüm 4 — Yerde Elektrikli Tabanca Çarpışması &amp; Kurtarılma</option>
+            <option value="5">Bölüm 5 — Aynı Gemiyi Tekrar Yap &amp; Dünyayı Fethet</option>
+            <option value="6">Bölüm 6 — Uzay Komutanı vs Uzay Korsanı Robot Birlikleri</option>
+          </select>
+
+          <button id="btnSolo" class="btn primary full">TEK OYUNCULU HİKAYEYE BAŞLA</button>
+
+          <div class="divider"><span>VEYA CO-OP MULTIPLAYER</span></div>
+
+          <button id="btnCreateRoom" class="btn accent full">CO-OP ODA OLUŞTUR (HOST)</button>
+          <div class="join-row">
+            <input id="roomCodeInput" type="text" maxlength="4" placeholder="Oda Kodu (Örn: K7M2)" />
+            <button id="btnJoinRoom" class="btn secondary">KATIL</button>
+          </div>
+          <div id="menuError" class="error-text"></div>
+        </div>
+
+        <div class="glass-card controls-card">
+          <h3>PC Kontrolleri</h3>
+          <ul class="controls-list">
+            <li><kbd>W A S D</kbd> <span>Yürüme / Gemi Hız &amp; Yön</span></li>
+            <li><kbd>FARE</kbd> <span>Nişan Alma / Gemi Manevra</span></li>
+            <li><kbd>SOL TIK</kbd> <span>Elektrik Tabancası / İkiz Gemi Lazeri</span></li>
+            <li><kbd>SAĞ TIK / Q</kbd> <span>Gemide Plazma Torpidosu</span></li>
+            <li><kbd>C</kbd> <span><strong>1. Şahıs (FPS) ↔ 3. Şahıs (TPS)</strong> Kamera Değiştir</span></li>
+            <li><kbd>E</kbd> <span>Etkileşim (Gemi Parçası İnşa Et / Gemiye Bin)</span></li>
+            <li><kbd>SHIFT</kbd> <span>Koşma / Gemi Turbo Boost</span></li>
+            <li><kbd>SPACE</kbd> <span>Zıpla / Gemide Yüksel (<kbd>X</kbd> Alçal)</span></li>
+            <li><kbd>ESC</kbd> <span>Duraklat / Menü</span></li>
+          </ul>
+          <div class="story-tip">
+            <strong>İpucu:</strong> İstediğin an <kbd>C</kbd> tuşuna basarak Tilki Pilot karakterini ve
+            mavi-beyaz savaş gemini 3. şahıs kameradan görebilirsin!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MENU -->
+  <div id="pauseMenu" class="overlay-screen hidden">
+    <div class="glass-card center-card">
+      <h2>OYUN DURAKLATILDI</h2>
+      <p>Devam etmek için aşağıdaki butona bas veya kamerayı <kbd>C</kbd> ile değiştir.</p>
+      <div class="btn-stack">
+        <button id="btnResume" class="btn primary full">OYUNA DEVAM ET</button>
+        <button id="btnNextChapterDebug" class="btn secondary full">SONRAKİ BÖLÜME GEÇ</button>
+        <button id="btnExitMenu" class="btn danger-btn full">ANA MENÜYE DÖN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORY SCREEN -->
+  <div id="victoryScreen" class="overlay-screen hidden">
+    <div class="glass-card center-card victory-card">
+      <div class="badge-pill gold">GÖREV TAMAMLANDI • UZAY KOMUTANI</div>
+      <h1>GALAKSİ KURTARILDI!</h1>
+      <p>
+        Dünya’yı robot ordusundan kurtarıp fethettin, Uzay Karargahının <strong>Komutanı</strong> oldun
+        ve tüm uzay korsanı kötü robot birliklerini elektrikli tabancan ve savaş geminle bozguna uğrattın!
+      </p>
+      <div class="btn-stack">
+        <button id="btnEndlessMode" class="btn primary full">SONSUZ KOMUTAN UZAY DEVRİYESİNE DEVAM ET</button>
+        <button id="btnReplayMenu" class="btn secondary full">ANA MENÜYE DÖN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hidden">
+    <!-- Cockpit Frame Overlay (visible in Ship FPS mode) -->
+    <div id="cockpitOverlay" class="hidden">
+      <div class="cockpit-top-bar"></div>
+      <div class="cockpit-strut left"></div>
+      <div class="cockpit-strut right"></div>
+      <div class="cockpit-dash">
+        <span>KOKPİT MODU (1. ŞAHIS)</span>
+        <span>[C] DIŞ KAMERA</span>
+      </div>
+    </div>
+
+    <!-- Screen Vignettes & Flashes -->
+    <div id="injuryVignette" class="hidden"></div>
+    <div id="damageFlash"></div>
+    <div id="electricFlash"></div>
+
+    <!-- Chapter Transition Banner -->
+    <div id="chapterBanner" class="hidden">
+      <div id="bannerCode">BÖLÜM 1</div>
+      <div id="bannerTitle">Dünyadan Kaçış</div>
+      <div id="bannerSub"></div>
+    </div>
+
+    <!-- Top Left: Radar + Squad -->
+    <div class="hud-top-left">
+      <div class="radar-wrap">
+        <canvas id="radarCanvas" width="136" height="136"></canvas>
+        <div class="radar-label">RADAR</div>
+      </div>
+      <div id="roomBadge" class="room-badge hidden">CO-OP ODA</div>
+      <div id="squadList" class="squad-list"></div>
+      <div id="chatFeed" class="chat-feed"></div>
+    </div>
+
+    <!-- Top Right: Mission Objective -->
+    <div class="hud-top-right">
+      <div class="objective-box">
+        <div class="obj-tag">AKTİF GÖREV</div>
+        <div id="objectiveTitle" class="obj-title">BÖLÜM 1</div>
+        <div id="objectiveDesc" class="obj-desc"></div>
+        <div id="objectiveProgress" class="obj-progress"></div>
+      </div>
+      <div class="stats-row">
+        <div id="rankBadge" class="mini-badge">RÜTBE: TİLKİ PİLOT</div>
+        <div id="killsText" class="mini-badge">İMHA: 0</div>
+      </div>
+    </div>
+
+    <!-- Center Crosshair & Hitmarker -->
+    <div id="crosshair">
+      <span class="ch-dot"></span>
+      <span class="ch-ring"></span>
+    </div>
+    <div id="hitMarker">✕</div>
+
+    <!-- Interact Prompt -->
+    <div id="interactPrompt" class="hidden">[E] Etkileşim</div>
+
+    <!-- Radio Dialogue Box -->
+    <div id="radioBox" class="hidden">
+      <div class="radio-avatar">🦊</div>
+      <div class="radio-content">
+        <div id="radioSpeaker" class="radio-speaker">TİLKİ PİLOT</div>
+        <div id="radioText" class="radio-text"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Left: Health & Energy -->
+    <div class="hud-bottom-left">
+      <div class="bar-group">
+        <div class="bar-head"><span>CAN / GÖVDE</span><span id="hpText">100 / 100</span></div>
+        <div class="bar-track"><div id="hpBar" class="bar-fill hp"></div></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-head"><span id="energyLabel">ELEKTRİK ŞARJI</span></div>
+        <div class="bar-track"><div id="energyBar" class="bar-fill energy"></div></div>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Camera & Weapon Status -->
+    <div class="hud-bottom-right">
+      <div id="camBadge" class="status-pill">[C] KAMERA: 1. ŞAHIS (FPS)</div>
+      <div id="modeBadge" class="status-pill accent">SİLAH: ELEKTRİK TABANCASI</div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/game.js"></script>
+</body>
+</html>
