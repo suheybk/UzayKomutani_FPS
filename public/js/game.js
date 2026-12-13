@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SoundEngine } from './audio.js';
 import {
+  createAATurretModel,
   createElectricBlasterModel,
   createEnemySpaceShipModel,
   createFoxPilotModel,
@@ -982,58 +983,139 @@ class UzayKomutaniGame {
     this.loadEnvironment('earth_orbit');
     this.mode = 'ship';
     this.shipType = 'fighter';
-    this.hp = this.maxHp = 140;
-    this.playerPos.set(0, 14, 90);
+    this.hp = this.maxHp = 150;
+    this.playerPos.set(0, 14, 95);
     this.yaw = 0;
     this.pitch = 0;
     this.updateCameraBadge();
 
     this.showRadio(
       'TİLKİ PİLOT',
-      'Dünya’ya geri döndük! Önce yörünge savunma filosunu ve Robot Komuta Kruvazörünü patlatıp aşağıya iniş yapıyoruz!',
+      'Dünya’ya geri döndük! Önce güçlü yörünge savunma filosunu ve Robot Komuta Kruvazörünü patlatıp Dünya atmosferine dalış yapacağız!',
       6500
     );
 
-    this.spawnSpaceEnemy(0, 12, -145, 'robot_cruiser');
-    for (let i = 0; i < 5; i++) {
-      this.spawnSpaceEnemy((i - 2) * 32, (Math.random() - 0.5) * 35, -90 - i * 14, 'robot');
+    const cruiser = this.spawnSpaceEnemy(0, 14, -155, 'robot_cruiser');
+    cruiser.hp = cruiser.maxHp = 480;
+    for (let i = 0; i < 6; i++) {
+      const f = this.spawnSpaceEnemy((i - 2.5) * 32, (Math.random() - 0.5) * 38, -90 - i * 14, 'robot');
+      f.hp = f.maxHp = 80;
     }
 
     this.setObjective(
-      'DÜNYA FETHİ — YÖRÜNGE TAARRUZU',
-      'Robot savunma filosunu ve Yörünge Kruvazörünü yok et!',
-      'Kalan Düşman: 6'
+      'DÜNYA FETHİ — 1/3: YÖRÜNGE TAARRUZU',
+      'Güçlendirilmiş Robot savunma filosunu ve Yörünge Kruvazörünü yok et!',
+      'Kalan Düşman: 7'
     );
   }
 
-  // CHAPTER 5 - Stage 2: Ground Final Battle to Conquer/Liberate Earth!
+  // CHAPTER 5 - Stage 2: LOW-ALTITUDE EARTH AIR-TO-GROUND ASSAULT!
   setupChapter5Stage2() {
+    this.clearMissionEntities();
+    this.loadEnvironment('earth_low_altitude');
+    this.mode = 'ship';
+    this.shipType = 'fighter';
+    this.hp = this.maxHp = 160;
+    this.playerPos.set(0, 26, 175);
+    this.yaw = 0;
+    this.pitch = -0.1;
+    this.updateCameraBadge();
+
+    this.showBanner(
+      'BÖLÜM 5 — ATMOSFER DALIŞI',
+      'Alçak İrtifa Hava Taarruzu',
+      'Uçağınla şehir üstünde alçaktan uç, uçaksavar kulelerini ve yerdeki robot birliklerini vur!'
+    );
+    this.showRadio(
+      'TİLKİ PİLOT',
+      'Dünya atmosferine girdik! Gökdelenlerin arasından alçaktan uçarak yerdeki robot ordusunu, 3 ağır uçaksavar kulesini ve devriye robot uçaklarını temizlemeliyiz! (Sağ Tık / Q ile alan hasarlı torpido at!)',
+      8000
+    );
+
+    // 3 Heavy Anti-Air Robot Towers firing up into the sky
+    this.spawnAATurret(-95, -35, { hp: 170 });
+    this.spawnAATurret(95, -35, { hp: 170 });
+    this.spawnAATurret(0, -130, { hp: 200 });
+
+    // 8 Ground Robot Battalions marching across the city streets (scaled up so they are crisp targets from low altitude!)
+    const groundSquads = [
+      [-65, 65], [65, 65], [-105, 10], [105, 10],
+      [-40, -55], [40, -55], [-75, -115], [75, -115]
+    ];
+    groundSquads.forEach(([x, z]) => {
+      this.spawnGroundRobot(x, z, { hp: 95, airTargetScale: 2.35 });
+    });
+
+    // 4 Low-Altitude Robot Patrol Fighters weaving through the city skyline
+    for (let i = 0; i < 4; i++) {
+      const f = this.spawnSpaceEnemy((i - 1.5) * 75, 34 + (i % 2) * 18, -75 - i * 25, 'robot');
+      f.hp = f.maxHp = 85;
+      f.lowAltitude = true;
+    }
+
+    this.setObjective(
+      'DÜNYA FETHİ — 2/3: ALÇAK İRTİFA SAVAŞI',
+      'Uçağınla binaların arasından alçaktan uçarak 3 Uçaksavar Kulesini, yerdeki robot birliklerini ve hava devriyelerini yok et!',
+      'Kalan Hedef: 15 (3 Kule • 8 Yer Robotu • 4 Uçak)'
+    );
+  }
+
+  // CHAPTER 5 - Stage 3: Ground Battle Wave 1 at Earth Robot Citadel
+  setupChapter5Stage3() {
     this.clearMissionEntities();
     this.loadEnvironment('earth_citadel');
     this.mode = 'foot';
-    this.hp = this.maxHp = 130;
-    this.playerPos.set(0, 0, 26);
+    this.hp = this.maxHp = 140;
+    this.playerPos.set(0, 0, 30);
     this.yaw = 0;
     this.pitch = 0;
     this.updateCameraBadge();
 
+    this.showBanner(
+      'BÖLÜM 5 — YER TAARRUZU',
+      'Robot Kalesi Kuşatması',
+      'İniş yaptık! Elektrik tabancanla kale savunma hattını yar!'
+    );
     this.showRadio(
       'TİLKİ PİLOT',
-      'Yörünge yarıldı, Dünya yüzeyine indik! Dev Robot İşgal Komutanını elektrik tabancamla devirirsem Dünya bizimdir!',
-      6500
+      'Hava savunmasını çökerttik ve Robot Kalesine iniş yaptık! Ama burası ağır zırhlı robotlarla dolu... Önce ileri savunma hattını elektrik tabancamla yarmalıyım!',
+      7000
     );
 
-    // Giant Robot Invasion Commander Boss + 4 Guards
-    this.spawnGroundRobot(0, -34, { hp: 320, isBoss: true });
-    this.spawnGroundRobot(-14, -22, { hp: 75 });
-    this.spawnGroundRobot(14, -22, { hp: 75 });
-    this.spawnGroundRobot(-18, -8, { hp: 75 });
-    this.spawnGroundRobot(18, -8, { hp: 75 });
+    // Wave 1: 8 Tough Armored Robot Soldiers
+    const wave1 = [
+      [-18, -4], [18, -4], [-12, -16], [12, -16],
+      [-24, -26], [24, -26], [-8, -32], [8, -32]
+    ];
+    wave1.forEach(([x, z]) => this.spawnGroundRobot(x, z, { hp: 105 }));
 
     this.setObjective(
-      'DÜNYAYI FETHET!',
-      'Dev Robot İşgal Komutanını ve muhafızlarını elektrik tabancanla yok et!',
-      'Hedef: İşgal Komutanı (BOSS) + 4 Muhafız'
+      'DÜNYA FETHİ — 3/3: KALE SAVUNMASI (DALGA 1)',
+      'Ağır zırhlı 8 robot askerini elektrik tabancanla yok et!',
+      'Dalga 1 — Kalan Robot: 8'
+    );
+  }
+
+  // CHAPTER 5 - Stage 4: Final Boss Wave to Conquer Earth!
+  setupChapter5Stage4() {
+    this.sound.playAlarm();
+    this.showRadio(
+      'TİLKİ PİLOT',
+      'İlk hat düştü! DİKKAT: Dev Robot İşgal Komutanı ve 4 elit muhafızı meydana çıktı! Onu devirirsek Dünya tamamen bizimdir!',
+      7000
+    );
+
+    // Giant Robot Invasion Commander Mega-Boss + 4 Elite Guards
+    this.spawnGroundRobot(0, -38, { hp: 560, isBoss: true });
+    this.spawnGroundRobot(-16, -24, { hp: 115 });
+    this.spawnGroundRobot(16, -24, { hp: 115 });
+    this.spawnGroundRobot(-22, -10, { hp: 115 });
+    this.spawnGroundRobot(22, -10, { hp: 115 });
+
+    this.setObjective(
+      'DÜNYAYI FETHET — FİNAL BOSS!',
+      'Dev Robot İşgal Komutanını (560 HP) ve 4 elit muhafızını elektrik tabancanla yok et!',
+      'Dalga 2 — Hedef: İşgal Komutanı (BOSS) + 4 Elit Muhafız'
     );
   }
 
@@ -1129,6 +1211,8 @@ class UzayKomutaniGame {
     else if (this.chapter === 3 && this.stage === 1) this.setupChapter3Stage1();
     else if (this.chapter === 5 && this.stage === 1) this.setupChapter5Stage1();
     else if (this.chapter === 5 && this.stage === 2) this.setupChapter5Stage2();
+    else if (this.chapter === 5 && this.stage === 3) this.setupChapter5Stage3();
+    else if (this.chapter === 5 && this.stage === 4) this.setupChapter5Stage4();
     else if (this.chapter === 6 && this.stage === 1) this.setupChapter6Stage1();
   }
 
@@ -1144,8 +1228,11 @@ class UzayKomutaniGame {
   }
 
   spawnGroundRobot(x, z, opts = {}) {
-    const { hp = 70, isBoss = false, isPirate = false } = opts;
+    const { hp = 70, isBoss = false, isPirate = false, airTargetScale = 1 } = opts;
     const mesh = createRobotSoldierModel(isBoss, isPirate);
+    if (airTargetScale !== 1) {
+      mesh.scale.multiplyScalar(airTargetScale);
+    }
     mesh.position.set(x, 0, z);
     this.scene.add(mesh);
 
@@ -1157,10 +1244,34 @@ class UzayKomutaniGame {
       hp,
       maxHp: hp,
       mesh,
-      radius: isBoss ? 3.2 : 1.35,
-      height: isBoss ? 6.2 : 2.35,
-      speed: isBoss ? 4.4 : 6.2,
-      fireTimer: 1.0 + Math.random() * 1.6,
+      radius: (isBoss ? 3.2 : 1.35) * airTargetScale,
+      height: (isBoss ? 6.2 : 2.35) * airTargetScale,
+      speed: isBoss ? 5.2 : airTargetScale > 1 ? 8.5 : 6.6,
+      fireTimer: 0.9 + Math.random() * 1.4,
+      stunTimer: 0
+    };
+    this.enemies.push(enemy);
+    return enemy;
+  }
+
+  spawnAATurret(x, z, opts = {}) {
+    const { hp = 170 } = opts;
+    const mesh = createAATurretModel();
+    mesh.position.set(x, 0, z);
+    this.scene.add(mesh);
+
+    const enemy = {
+      id: `E${this.enemyIdCounter++}`,
+      type: 'turret',
+      isBoss: false,
+      isPirate: false,
+      hp,
+      maxHp: hp,
+      mesh,
+      radius: 5.5,
+      height: 8.5,
+      speed: 0,
+      fireTimer: 1.0 + Math.random() * 1.1,
       stunTimer: 0
     };
     this.enemies.push(enemy);
@@ -1373,12 +1484,31 @@ class UzayKomutaniGame {
         setTimeout(() => this.advanceStage(true), 1200);
       }
     } else if (this.chapter === 5 && this.stage === 2) {
-      this.dom.objectiveProgress.textContent = left > 0 ? `Kalan Hedef: ${left}` : 'DÜNYA FETHEDİLDİ!';
+      const turretsLeft = this.enemies.filter((e) => e.type === 'turret').length;
+      const groundLeft = this.enemies.filter((e) => e.type === 'ground').length;
+      const airLeft = this.enemies.filter((e) => e.type === 'space').length;
+      this.dom.objectiveProgress.textContent =
+        left > 0
+          ? `Kalan Hedef: ${left} (${turretsLeft} Kule • ${groundLeft} Yer Robotu • ${airLeft} Uçak)`
+          : 'ŞEHİR HAVA SAHASI TEMİZLENDİ! İNİŞ BAŞLIYOR!';
+      if (left === 0) {
+        this.sound.playFanfare();
+        this.showRadio('TİLKİ PİLOT', 'Harika alçak uçuştu! Uçaksavarlar ve dış birlikler imha edildi. Şimdi Robot Kalesine iniş yapıyoruz!', 5000);
+        setTimeout(() => this.advanceStage(true), 2200);
+      }
+    } else if (this.chapter === 5 && this.stage === 3) {
+      this.dom.objectiveProgress.textContent = `Dalga 1 — Kalan Robot: ${left}`;
+      if (left === 0) {
+        this.sound.playFanfare();
+        setTimeout(() => this.advanceStage(true), 1400);
+      }
+    } else if (this.chapter === 5 && this.stage === 4) {
+      this.dom.objectiveProgress.textContent = left > 0 ? `Dalga 2 — Kalan Hedef: ${left}` : 'DÜNYA FETHEDİLDİ!';
       if (left === 0) {
         this.sound.playFanfare();
         this.showRadio(
           'TİLKİ PİLOT',
-          'BAŞARDIK! Robot ordusu yenildi ve Dünya’yı geri aldık! Şimdi gözüm derin uzayda... Karargaha dönüp Komutan oluyorum!',
+          'BAŞARDIK! Zorlu hava ve kara taarruzunun ardından robot ordusunu ezip Dünya’yı fethettik! Şimdi gözüm derin uzayda... Karargaha dönüp Komutan oluyorum!',
           6500
         );
         setTimeout(() => this.loadChapter(6, true), 4800);
@@ -1576,11 +1706,41 @@ class UzayKomutaniGame {
     if (this.keys['Space']) vel.addScaledVector(up, 24);
     if (this.keys['ControlLeft'] || this.keys['KeyX']) vel.addScaledVector(up, -24);
 
+    const isAtmospheric = this.chapter === 5 && this.stage === 2;
+    const prevPos = this.playerPos.clone();
     this.playerPos.addScaledVector(vel, dt);
-    // Keep within space combat sector
-    this.playerPos.x = Math.max(-220, Math.min(220, this.playerPos.x));
-    this.playerPos.y = Math.max(-95, Math.min(130, this.playerPos.y));
-    this.playerPos.z = Math.max(-280, Math.min(200, this.playerPos.z));
+
+    if (isAtmospheric) {
+      // Thrilling low-altitude Earth airspace (skim right down to 7m above ground!)
+      this.playerPos.x = Math.max(-255, Math.min(255, this.playerPos.x));
+      this.playerPos.y = Math.max(7.5, Math.min(115, this.playerPos.y));
+      this.playerPos.z = Math.max(-255, Math.min(255, this.playerPos.z));
+
+      // Soft skyscraper collision deflection when flying low between city buildings
+      if (this.env) {
+        for (const c of this.env.colliders) {
+          if (
+            this.playerPos.y < c.maxY &&
+            this.playerPos.x > c.minX &&
+            this.playerPos.x < c.maxX &&
+            this.playerPos.z > c.minZ &&
+            this.playerPos.z < c.maxZ
+          ) {
+            this.playerPos.x = prevPos.x;
+            this.playerPos.z = prevPos.z;
+            this.playerPos.y = Math.min(115, this.playerPos.y + 6);
+            this.damagePlayer(8);
+            break;
+          }
+        }
+      }
+      this.dom.modeBadge.textContent = `ALÇAK UÇUŞ • İRTİFA: ${Math.round(this.playerPos.y)}m`;
+    } else {
+      // Keep within space combat sector
+      this.playerPos.x = Math.max(-220, Math.min(220, this.playerPos.x));
+      this.playerPos.y = Math.max(-95, Math.min(130, this.playerPos.y));
+      this.playerPos.z = Math.max(-280, Math.min(200, this.playerPos.z));
+    }
 
     this.shipRoll += (targetRoll - this.shipRoll) * Math.min(1, dt * 7);
 
@@ -1635,44 +1795,79 @@ class UzayKomutaniGame {
 
   updateEnemies(dt, t) {
     for (const e of this.enemies) {
-      if (e.type === 'ground') {
+      if (e.type === 'turret') {
+        // Heavy Anti-Air Robot Tower: tracks player's low-flying ship and fires twin upward AA volleys!
+        const dist = this.playerPos.distanceTo(e.mesh.position);
+        if (e.mesh.userData.head) {
+          e.mesh.userData.head.lookAt(this.playerPos.x, Math.max(8, this.playerPos.y), this.playerPos.z);
+        }
+        e.fireTimer -= dt;
+        if (e.fireTimer <= 0 && dist < 240 && !this.cinematicLock) {
+          e.fireTimer = 1.25 + Math.random() * 0.65;
+          for (const side of [-1.2, 1.2]) {
+            const origin = e.mesh.position.clone().add(new THREE.Vector3(side, 7.2, 0));
+            const target = this.playerPos.clone().add(new THREE.Vector3(
+              (Math.random() - 0.5) * 6,
+              (Math.random() - 0.5) * 5,
+              (Math.random() - 0.5) * 6
+            ));
+            const dir = target.sub(origin).normalize();
+            this.effects.spawnLaserBolt(origin, dir, {
+              color: 0xff2a3a,
+              speed: 135,
+              length: 5.0,
+              radius: 0.24,
+              damage: 10,
+              fromPlayer: false
+            });
+          }
+        }
+      } else if (e.type === 'ground') {
         if (e.stunTimer > 0) {
           e.stunTimer -= dt;
           e.mesh.position.x += (Math.random() - 0.5) * 0.12;
           continue;
         }
         const toPlayer = this.playerPos.clone().sub(e.mesh.position);
+        const fullDist = toPlayer.length();
         toPlayer.y = 0;
-        const dist = toPlayer.length();
+        const horizDist = toPlayer.length();
         e.mesh.lookAt(this.playerPos.x, 0, this.playerPos.z);
 
-        if (dist > (e.isBoss ? 14 : 11)) {
+        const minStand = this.mode === 'ship' ? 24 : e.isBoss ? 14 : 11;
+        if (horizDist > minStand) {
           toPlayer.normalize();
           e.mesh.position.addScaledVector(toPlayer, e.speed * dt);
         }
 
-        // Robot shoots red/purple laser at player
+        // Robot shoots red/purple laser at player (including upward anti-aircraft fire when player is flying!)
         e.fireTimer -= dt;
-        if (e.fireTimer <= 0 && dist < 68 && !this.cinematicLock) {
-          e.fireTimer = e.isBoss ? 1.15 : 1.8 + Math.random() * 0.9;
-          const origin = e.mesh.position.clone().add(new THREE.Vector3(0, e.height * 0.65, 0));
-          const target = this.playerPos.clone().add(new THREE.Vector3(
-            (Math.random() - 0.5) * 1.8,
-            1.2,
-            (Math.random() - 0.5) * 1.8
-          ));
-          const dir = target.sub(origin).normalize();
-          this.effects.spawnLaserBolt(origin, dir, {
-            color: e.isPirate ? 0xd938ff : 0xff2838,
-            speed: 58,
-            length: 2.2,
-            radius: 0.12,
-            damage: e.isBoss ? 13 : 7,
-            fromPlayer: false
-          });
+        const maxRange = this.mode === 'ship' ? 190 : 75;
+        if (e.fireTimer <= 0 && fullDist < maxRange && !this.cinematicLock) {
+          e.fireTimer = e.isBoss ? 0.95 : this.mode === 'ship' ? 1.55 + Math.random() * 0.85 : 1.45 + Math.random() * 0.85;
+          const volley = e.isBoss ? [-1.2, 1.2] : [0];
+          for (const offset of volley) {
+            const origin = e.mesh.position.clone().add(new THREE.Vector3(offset, e.height * 0.68, 0));
+            const spread = this.mode === 'ship' ? 5.5 : 1.5;
+            const aimY = this.mode === 'ship' ? this.playerPos.y : this.playerPos.y + 1.2;
+            const target = new THREE.Vector3(
+              this.playerPos.x + (Math.random() - 0.5) * spread,
+              aimY + (Math.random() - 0.5) * (this.mode === 'ship' ? 4 : 0.6),
+              this.playerPos.z + (Math.random() - 0.5) * spread
+            );
+            const dir = target.sub(origin).normalize();
+            this.effects.spawnLaserBolt(origin, dir, {
+              color: e.isPirate ? 0xd938ff : 0xff2838,
+              speed: this.mode === 'ship' ? 115 : 64,
+              length: this.mode === 'ship' ? 4.2 : 2.3,
+              radius: this.mode === 'ship' ? 0.2 : 0.13,
+              damage: e.isBoss ? 14 : 8,
+              fromPlayer: false
+            });
+          }
         }
       } else {
-        // Space fighter / Cruiser AI
+        // Space fighter / Low-altitude patrol fighter / Cruiser AI
         const toPlayer = this.playerPos.clone().sub(e.mesh.position);
         const dist = toPlayer.length();
         if (e.isBoss) {
@@ -1682,18 +1877,24 @@ class UzayKomutaniGame {
         } else {
           // Agile swooping orbit around combat zone
           const desired = this.playerPos.clone().add(new THREE.Vector3(
-            Math.cos(t * 0.8 + e.orbitSeed) * 58,
-            Math.sin(t * 1.1 + e.orbitSeed) * 26,
-            Math.sin(t * 0.7 + e.orbitSeed) * 58
+            Math.cos(t * 0.8 + e.orbitSeed) * 62,
+            Math.sin(t * 1.1 + e.orbitSeed) * (e.lowAltitude ? 18 : 26),
+            Math.sin(t * 0.7 + e.orbitSeed) * 62
           ));
+          if (e.lowAltitude) {
+            desired.y = Math.max(18, Math.min(82, desired.y));
+          }
           const steer = desired.sub(e.mesh.position).normalize();
           e.mesh.position.addScaledVector(steer, e.speed * dt);
+          if (e.lowAltitude) {
+            e.mesh.position.y = Math.max(16, Math.min(90, e.mesh.position.y));
+          }
           e.mesh.lookAt(this.playerPos);
         }
 
         e.fireTimer -= dt;
         if (e.fireTimer <= 0 && dist < 240 && !this.cinematicLock) {
-          e.fireTimer = e.isBoss ? 0.95 : 1.7 + Math.random() * 1.1;
+          e.fireTimer = e.isBoss ? 0.95 : 1.55 + Math.random() * 1.0;
           const origin = e.mesh.position.clone();
           const dir = this.playerPos.clone()
             .add(new THREE.Vector3((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7))
@@ -1704,7 +1905,7 @@ class UzayKomutaniGame {
             speed: 145,
             length: 5.5,
             radius: 0.25,
-            damage: e.isBoss ? 14 : 8,
+            damage: e.isBoss ? 14 : 9,
             fromPlayer: false
           });
         }
@@ -1718,18 +1919,39 @@ class UzayKomutaniGame {
       let remove = false;
 
       if (p.fromPlayer) {
+        // Check direct impact with any enemy (ground, turret, or air/space)
+        let directHit = null;
         for (const e of this.enemies) {
-          const hitRadius = e.radius + (p.isTorpedo ? 4.5 : 1.5);
-          const center = e.mesh.position.clone().add(new THREE.Vector3(0, e.type === 'ground' ? e.height * 0.5 : 0, 0));
+          const hitRadius = e.radius + (p.isTorpedo ? 5.5 : 2.1);
+          const centerY = e.type === 'space' ? 0 : e.height * 0.5;
+          const center = e.mesh.position.clone().add(new THREE.Vector3(0, centerY, 0));
           if (p.mesh.position.distanceTo(center) <= hitRadius) {
-            this.damageEnemy(e, p.damage, true);
-            if (p.isTorpedo) {
-              this.effects.spawnExplosion(p.mesh.position.clone(), 2.8, 0xffaa22);
-              this.sound.playExplosion(true);
-            }
-            remove = true;
+            directHit = e;
             break;
           }
+        }
+
+        // Also detonate torpedoes on ground impact during low-altitude atmospheric strafing!
+        const hitGround =
+          this.chapter === 5 &&
+          this.stage === 2 &&
+          p.mesh.position.y <= 0.8;
+
+        if (directHit || hitGround) {
+          if (directHit) this.damageEnemy(directHit, p.damage, true);
+          if (p.isTorpedo) {
+            const blastPos = p.mesh.position.clone();
+            this.effects.spawnExplosion(blastPos, 3.2, 0xffaa22);
+            this.sound.playExplosion(true);
+            // Splash damage for bombing runs against ground robot squads & AA turrets!
+            for (const other of [...this.enemies]) {
+              if (other === directHit) continue;
+              if (other.mesh.position.distanceTo(blastPos) <= 28) {
+                this.damageEnemy(other, 75, true);
+              }
+            }
+          }
+          remove = true;
         }
       } else if (p.damage > 0) {
         const playerCenter = this.playerPos.clone().add(new THREE.Vector3(0, this.mode === 'foot' ? 1.1 : 0, 0));
@@ -1859,10 +2081,15 @@ class UzayKomutaniGame {
       plot(rp.targetPos, '#38ff88', 3.8);
     }
 
-    // Enemies (red/purple)
+    // Enemies (amber for AA turrets, purple for pirates, red for robots)
     for (const e of this.enemies) {
-      const col = e.isPirate || e.variant?.startsWith('pirate') ? '#d946ef' : '#ff3b4a';
-      plot(e.mesh.position, col, e.isBoss ? 5.2 : 3.2);
+      const col =
+        e.type === 'turret'
+          ? '#fbbf24'
+          : e.isPirate || e.variant?.startsWith('pirate')
+          ? '#d946ef'
+          : '#ff3b4a';
+      plot(e.mesh.position, col, e.isBoss ? 5.2 : e.type === 'turret' ? 4.6 : 3.2);
     }
 
     // Center player arrow

@@ -52,12 +52,12 @@ export const CHAPTERS = [
     id: 5,
     code: 'BÖLÜM 5',
     title: 'Yeniden İnşa ve Dünyanın Fethi',
-    subtitle: 'Karargahta gemini tekrar yap, uzaydan dünyaya saldırıp fethet!',
+    subtitle: 'Gemini tekrar yap, yörüngeyi yar, şehir üstünde alçaktan uçarak robotları vur ve Dünya’yı fethet!',
     startEnv: 'space_hq_rebuild',
     startMode: 'foot',
     introRadio: {
       speaker: 'KURTARMA PİLOTU',
-      text: 'Seni zamanında kurtardık dostum! Yaraların iyileşti. Hangarda aynı mavi-beyaz gemini tekrar kur ve dünyayı robotlardan geri al!'
+      text: 'Seni zamanında kurtardık dostum! Yaraların iyileşti. Hangarda aynı mavi-beyaz gemini tekrar kur; Dünya kolay düşmeyecek, önce yörüngeyi sonra şehir üstünde alçak uçuşla robot ordusunu temizle!'
     }
   },
   {

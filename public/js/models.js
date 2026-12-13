@@ -735,3 +735,57 @@ export function createEnemySpaceShipModel(variant = 'robot') {
 
   return ship;
 }
+
+/**
+ * Heavy Robot Anti-Air Defense Tower (for Low-Altitude Earth Air-to-Ground Battle!)
+ */
+export function createAATurretModel() {
+  const tower = new THREE.Group();
+
+  // Armored octagonal bunker base
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.4, 4.2, 8), MAT.robotArmor);
+  base.position.y = 2.1;
+  tower.add(base);
+
+  // Mid glowing red energy ring
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 0.7, 12), MAT.robotRed);
+  ring.position.y = 4.2;
+  tower.add(ring);
+
+  // Rotating turret head aimed up into the sky
+  const head = new THREE.Group();
+  head.position.y = 5.4;
+  head.name = 'turretHead';
+
+  const dome = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.2, 3.8), MAT.robotMetal);
+  head.add(dome);
+
+  const eye = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.6, 0.4), MAT.robotRed);
+  eye.position.set(0, 0.2, 1.9);
+  head.add(eye);
+
+  // Twin heavy anti-air laser barrels angled upward
+  for (const side of [-1.2, 1.2]) {
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 5.2, 8), MAT.metalDark);
+    barrel.rotation.x = Math.PI / 3;
+    barrel.position.set(side, 1.1, 2.2);
+    head.add(barrel);
+
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 8), MAT.robotRed);
+    tip.position.set(side, 2.35, 4.35);
+    head.add(tip);
+  }
+
+  tower.add(head);
+
+  // Tall red target beacon above turret so pilots can spot AA towers from the air
+  const beacon = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.18, 22, 6),
+    new THREE.MeshBasicMaterial({ color: 0xff2838, transparent: true, opacity: 0.32 })
+  );
+  beacon.position.y = 17;
+  tower.add(beacon);
+
+  tower.userData = { head };
+  return tower;
+}

@@ -241,6 +241,87 @@ export function buildEnvironment(scene, envName) {
     });
 
     group.add(createStarfield(900, 110, 360));
+  } else if (envName === 'earth_low_altitude') {
+    // Low-altitude planetary strafing run over occupied Earth metropolis!
+    scene.background = new THREE.Color(0x232d48);
+    scene.fog = new THREE.FogExp2(0x28304a, 0.0026);
+
+    const hemi = new THREE.HemisphereLight(0xffb580, 0x262936, 1.15);
+    group.add(hemi);
+    const sun = new THREE.DirectionalLight(0xffcfa0, 1.75);
+    sun.position.set(160, 180, 90);
+    group.add(sun);
+
+    // Massive city terrain (720 x 720)
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(760, 760, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0x333742, roughness: 0.92, metalness: 0.1 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    group.add(ground);
+
+    // Main avenues & battle cross-highways
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1f232c, roughness: 0.85 });
+    for (const offset of [-110, 0, 110]) {
+      const r1 = new THREE.Mesh(new THREE.PlaneGeometry(18, 680), roadMat);
+      r1.rotation.x = -Math.PI / 2;
+      r1.position.set(offset, 0.08, 0);
+      group.add(r1);
+
+      const r2 = new THREE.Mesh(new THREE.PlaneGeometry(680, 18), roadMat);
+      r2.rotation.x = -Math.PI / 2;
+      r2.position.set(0, 0.08, offset);
+      group.add(r2);
+    }
+
+    // Ruined skyscrapers & industrial towers spaced along city blocks so the pilot can weave low between them!
+    const bMat = new THREE.MeshStandardMaterial({ color: 0x3e4759, roughness: 0.72, metalness: 0.25 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x2a3140, roughness: 0.75 });
+    const winMat = new THREE.MeshBasicMaterial({ color: 0xff6b38 });
+
+    const blockCoords = [
+      [-165, -165], [-55, -165], [55, -165], [165, -165],
+      [-165, -55],  [-55, -55],  [55, -55],  [165, -55],
+      [-165, 55],   [-55, 55],   [55, 55],   [165, 55],
+      [-165, 165],  [-55, 165],  [55, 165],  [165, 165]
+    ];
+
+    blockCoords.forEach(([bx, bz], idx) => {
+      // Leave central Citadel square mostly open for strafing runs
+      if (Math.abs(bx) < 70 && Math.abs(bz) < 70 && idx % 2 === 0) return;
+      const w = 22 + (idx % 3) * 6;
+      const d = 22 + ((idx + 1) % 3) * 6;
+      const h = 24 + ((idx * 17) % 38);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), idx % 2 === 0 ? bMat : darkMat);
+      b.position.set(bx, h / 2, bz);
+      group.add(b);
+
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 1.4, d + 0.3), winMat);
+      strip.position.set(bx, h * 0.72, bz);
+      group.add(strip);
+
+      colliders.push({
+        minX: bx - w / 2 - 3.5,
+        maxX: bx + w / 2 + 3.5,
+        minZ: bz - d / 2 - 3.5,
+        maxZ: bz + d / 2 + 3.5,
+        maxY: h + 2.5
+      });
+    });
+
+    // High cloud/haze layer & distant stars
+    group.add(createStarfield(600, 300, 620));
+
+    // Distant horizon fire glow rings
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2;
+      const glow = new THREE.Mesh(
+        new THREE.SphereGeometry(14, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xff5522, transparent: true, opacity: 0.25 })
+      );
+      glow.position.set(Math.cos(ang) * 240, 4, Math.sin(ang) * 240);
+      group.add(glow);
+    }
   } else {
     // Space flight environments: 'earth_orbit' or 'deep_space_pirates'
     const isPirate = envName === 'deep_space_pirates';
